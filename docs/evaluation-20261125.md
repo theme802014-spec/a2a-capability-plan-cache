@@ -75,3 +75,20 @@ Public tests have synthetic contracts and controlled expectations. Passing them 
 not independent semantic labelling. New-capability relevance, alternate-wording
 multi-step reuse, business result quality, concurrency throughput and full-chain
 cost savings still require separate evaluation.
+
+## Context rewrite memo (source C-039, 2026-12-11)
+
+A deterministic Planner test compared two identical context-dependent turns.
+With rewrite memo disabled, the pair made three model-stub calls: first-turn rewrite
+and plan, then second-turn rewrite before exact plan hit. With the bounded memo
+enabled, the pair made two: first-turn rewrite and plan, then a memo hit and exact
+plan hit. The repeated turn went from one model call to zero; across this two-turn
+fixture, invocation count fell by one of three. Planner calls remained one in both
+arms; the saved call was the repeat rewrite call.
+
+Changed context did not reuse the memo and required a fresh rewrite. Tests also
+covered failure abstention, numeric/negation/order preservation markers, rebinding,
+expiry and capacity eviction. These are deterministic call-count and policy checks,
+not real model latency, token savings, rewrite accuracy, or online hit-rate evidence.
+The local source regression set was 98 passed before this note; the public reference
+has its own synthetic tests and demo.

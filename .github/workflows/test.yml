@@ -24,3 +24,4 @@ jobs:
       - run: python examples/run_demo.py
       - run: python examples/lifecycle_demo.py
       - run: python examples/generation_race.py
+      - run: python examples/query_rewrite_demo.py

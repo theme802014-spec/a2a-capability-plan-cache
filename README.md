@@ -5,7 +5,7 @@
 
 **Capability-aware plan caching for A2A multi-agent DAGs.** This reference implementation separates user demand, Agent Card supply, and executable plan evidence so a capability change can trigger targeted review instead of deleting every cached plan.
 
-The current release is **v0.3.0**.
+The current release is **v0.4.0**.
 
 ## What problem does this solve?
 
@@ -40,6 +40,7 @@ pip install -e '.[test]'
 python3 examples/run_demo.py
 python3 examples/lifecycle_demo.py
 python3 examples/generation_race.py
+python3 examples/query_rewrite_demo.py
 pytest -q
 ```
 
@@ -76,6 +77,22 @@ Only the community step is directly affected in this example. The demo uses synt
 
 The impact analyzer reports observations; `cache_reuse_decision` is a separate opt-in policy. `PlanStore.lookup` applies that policy, while business authorization and execution remain the caller's responsibility.
 
+## Context-resolved query keys
+
+For context-dependent follow-ups, the optional `QueryRewriteMemo` can turn a validated rewrite into an exact plan key. It memoizes only the same raw query and same complete context fingerprint for a short bounded interval; changed context requires a new rewrite. A deterministic example compares two repeated turns:
+
+```bash
+python3 examples/query_rewrite_demo.py
+```
+
+The demo reports invocation counts with a stub, not production latency. The lexical guard catches selected number, negation, time and order changes, but is not a semantic equivalence proof. Read [docs/query-resolution.md](docs/query-resolution.md) before wiring it to a persistent or cross-user store.
+
+## New in v0.4.0
+
+- **Context query rewrite memo:** avoid repeating the rewrite model call for the same request and exact context within a bounded process-local window.
+- **Conservative abstention:** missing context, unresolved rewrite, numeric changes, and dropped listed constraints produce no reusable key.
+- **Separate accounting:** rewrite-model and Planner calls have distinct counts, durations, and memo-hit signals.
+
 ## New in v0.3.0
 
 - **Full-DAG fault isolation:** failed or stale unrelated suppliers do not disable unchanged execution dependencies.
@@ -102,17 +119,20 @@ src/capability_plan_cache/
   review_queue.py      Durable change-review tasks
   supply_refresh.py    Injected concurrent refresh
   metrics.py           Bounded planning statistics
+  query_resolution.py  Context-scoped rewrite memo and canonical keys
 
 examples/
   run_demo.py          Full-DAG impact demonstration
   lifecycle_demo.py    Persistent lifecycle with planner stub
   generation_race.py   Card update during generation
+  query_rewrite_demo.py  Before/after invocation-count demo
   *.json               Demand, plan, and Agent Card fixtures
 
 schemas/
   *.schema.json        Demand, supply, and plan evidence schemas
 
 docs/
+  query-resolution.md  Context-resolved query key boundary
   architecture.md      System flow
   data-model.md        Record definitions
   lifecycle.md         Cache lifecycle and policy boundary

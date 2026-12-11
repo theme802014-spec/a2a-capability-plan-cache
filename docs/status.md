@@ -1,10 +1,10 @@
-# Status — v0.3.0 (2026-11-25)
+# Status — v0.4.0 (2026-12-11)
 
 The public package now contains deterministic impact analysis, an opt-in reuse
 policy, SQLite plan/history/observation persistence, durable Card-change review
-tasks, injected concurrent refresh, request rebinding, and bounded metrics.
+tasks, injected concurrent refresh, request rebinding, bounded metrics, and a context-scoped query rewrite memo.
 
-The full-DAG demo checks all three dependencies. Lifecycle and race demos use
+The full-DAG demo checks all three dependencies. The query rewrite demo compares invocation counts with a deterministic stub. Lifecycle and race demos use
 synthetic planner outputs, temporary databases and no network. They demonstrate
 policy and evidence consistency, not model intelligence.
 
@@ -17,4 +17,4 @@ semantic accuracy evaluation.
 Remaining work includes semantic opportunity adjudication, automated review-result
 application, robust multi-step cross-wording reuse and independent end-to-end
 benchmarks. Reviews never automatically rewrite or execute a plan. See
-[evaluation-20261125.md](evaluation-20261125.md) for source-system evidence and limits.
+[query-resolution.md](query-resolution.md) and [evaluation notes](evaluation-20261125.md) for boundaries and source-system evidence.

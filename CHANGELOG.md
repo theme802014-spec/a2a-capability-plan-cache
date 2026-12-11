@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0 - 2026-12-11
+
+- Added a context-scoped, bounded query-rewrite memo and canonical exact key result.
+- Reject rewrites that remain contextual or visibly drop numeric and listed hard-condition markers.
+- Kept rewrite-model and planner-model call counts separate in the reference API.
+- Added a deterministic before/after invocation-count demo and tests.
+- Documented that lexical checks are not semantic proofs and digests are not anonymization.
+
 ## 0.3.0 - 2026-11-25
 
 - Added dependency-scoped reuse policy and separate opportunity uncertainties.

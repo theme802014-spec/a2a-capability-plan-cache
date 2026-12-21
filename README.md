@@ -5,7 +5,7 @@
 
 **Capability-aware plan caching for A2A multi-agent DAGs.** This reference implementation separates user demand, Agent Card supply, and executable plan evidence so a capability change can trigger targeted review instead of deleting every cached plan.
 
-The current release is **v0.4.0**.
+The current release is **v0.4.1**.
 
 ## What problem does this solve?
 
@@ -41,6 +41,7 @@ python3 examples/run_demo.py
 python3 examples/lifecycle_demo.py
 python3 examples/generation_race.py
 python3 examples/query_rewrite_demo.py
+python3 examples/resolved_plan_reuse.py
 pytest -q
 ```
 
@@ -85,7 +86,12 @@ For context-dependent follow-ups, the optional `QueryRewriteMemo` can turn a val
 python3 examples/query_rewrite_demo.py
 ```
 
-The demo reports invocation counts with a stub, not production latency. The lexical guard catches selected number, negation, time and order changes, but is not a semantic equivalence proof. Read [docs/query-resolution.md](docs/query-resolution.md) before wiring it to a persistent or cross-user store.
+The call-count demo uses a stub and does not measure production latency. The integrated demo shows a canonical-key plan hit and confirms that current raw query provenance is preserved while the downstream query input is rebound. The lexical guard catches selected number, negation, time and order changes, but is not a semantic equivalence proof. Read [docs/query-resolution.md](docs/query-resolution.md) before wiring it to a persistent or cross-user store.
+
+## New in v0.4.1
+
+- **Resolved-plan integration:** store the canonical query with original request provenance, hit by the canonical exact key, and rebind old whole-query slots to the current resolved query.
+- **Current-turn values:** `$request.*` placeholders bind from current request values; only whole-query slots are replaced by the canonical query.
 
 ## New in v0.4.0
 
@@ -126,6 +132,7 @@ examples/
   lifecycle_demo.py    Persistent lifecycle with planner stub
   generation_race.py   Card update during generation
   query_rewrite_demo.py  Before/after invocation-count demo
+  resolved_plan_reuse.py End-to-end canonical lookup and rebinding
   *.json               Demand, plan, and Agent Card fixtures
 
 schemas/

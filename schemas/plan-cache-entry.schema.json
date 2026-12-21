@@ -124,6 +124,9 @@
     "plan_fingerprint": {
       "type": "string",
       "minLength": 1
+    },
+    "cache_query": {
+      "type": "string"
     }
   },
   "additionalProperties": false

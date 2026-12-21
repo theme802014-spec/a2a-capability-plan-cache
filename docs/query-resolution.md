@@ -15,6 +15,11 @@ resolution = await memo.resolve(
 )
 if resolution.reusable:
     cached = store.lookup(resolution.cache_key, capability_getter)
+    if cached["entry"] is not None:
+        bound = rebind_plan(cached["entry"], {
+            "request": {"query": raw_query, "location": current_location},
+            "canonical_query": resolution.cache_query,
+        })
 ```
 
 `QueryRewriteMemo` is a small reference component. The injected rewrite function
@@ -42,10 +47,14 @@ does not reliably detect changed named entities, locations, implicit constraints
 Chinese-number paraphrases, or every multi-goal change.
 Unknown or rejected rewrites must abstain from reuse.
 
-A cache hit must rebind whole-query input slots to the current self-contained
-resolution and continue through current capability/version checks. Preserve raw
-user wording only as needed for current-turn provenance; before persisting it in a
-cross-user knowledge base, define privacy scope, retention, and sensitive-data
+A plan entry may store `cache_query` next to `original_query`. On a cache hit,
+`rebind_plan` preserves this turn's raw query in request provenance, binds
+`$request.*` placeholders from current-turn request values, and replaces whole
+query literals in step input fields (`query`, `resolved_query`, `user_query`) when
+they equal the old entry query or old canonical query. It substitutes only input
+slots; explanatory text and arbitrary fields are untouched. The caller must still
+run structural and capability/version checks. Before persisting raw user wording
+in a cross-user knowledge base, define privacy scope, retention and sensitive-data
 handling. The production source integration still stores original request fields
 in its plan entries, so this helper alone does not make that store privacy-safe.
 
@@ -59,5 +68,6 @@ It is not a semantic nearest-neighbor index and it does not establish that a
 rewrite result is correct.
 
 Run `python examples/query_rewrite_demo.py` to compare a deterministic two-turn
-scenario. It measures model invocation counts with a stub, not real model latency,
-tokens, or online hit distribution.
+scenario, and `python examples/resolved_plan_reuse.py` to see a full canonical-key
+lookup and input rebinding. Both use injected deterministic functions, not a live
+model or service; they do not measure real latency, tokens, or online hit rates.

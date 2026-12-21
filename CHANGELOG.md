@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.1 - 2026-12-21
+
+- Added an integrated resolved-plan reuse example covering rewrite, canonical exact lookup, and current-turn DAG rebinding.
+- Plan entries can retain a canonical `cache_query` alongside original request provenance.
+- `rebind_plan` now binds `$request.*` inputs from the current turn and replaces old whole-query literals in query slots with the current canonical resolution.
+- Added regression coverage proving raw current query provenance is retained while downstream receives the canonical self-contained query.
+
 ## 0.4.0 - 2026-12-11
 
 - Added a context-scoped, bounded query-rewrite memo and canonical exact key result.

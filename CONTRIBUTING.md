@@ -20,6 +20,7 @@ python3 examples/run_demo.py
 python3 examples/lifecycle_demo.py
 python3 examples/generation_race.py
 python3 examples/query_rewrite_demo.py
+python3 examples/resolved_plan_reuse.py
 ```
 
 Keep examples synthetic. Do not include credentials, personal data, production URLs, private Agent Cards, or raw business execution results.

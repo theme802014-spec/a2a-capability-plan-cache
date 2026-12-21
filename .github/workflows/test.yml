@@ -25,3 +25,4 @@ jobs:
       - run: python examples/lifecycle_demo.py
       - run: python examples/generation_race.py
       - run: python examples/query_rewrite_demo.py
+      - run: python examples/resolved_plan_reuse.py

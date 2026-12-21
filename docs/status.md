@@ -1,11 +1,12 @@
-# Status — v0.4.0 (2026-12-11)
+# Status — v0.4.1 (2026-12-21)
 
 The public package now contains deterministic impact analysis, an opt-in reuse
 policy, SQLite plan/history/observation persistence, durable Card-change review
 tasks, injected concurrent refresh, request rebinding, bounded metrics, and a context-scoped query rewrite memo.
 
-The full-DAG demo checks all three dependencies. The query rewrite demo compares invocation counts with a deterministic stub. Lifecycle and race demos use
-synthetic planner outputs, temporary databases and no network. They demonstrate
+The full-DAG demo checks all three dependencies. The query rewrite demo compares
+invocation counts with a deterministic stub; the resolved-plan demo covers canonical
+exact lookup and current-turn input rebinding. Lifecycle and race demos use synthetic planner outputs, temporary databases and no network. They demonstrate
 policy and evidence consistency, not model intelligence.
 
 The source system integrates these ideas into an actual planner. Its optional

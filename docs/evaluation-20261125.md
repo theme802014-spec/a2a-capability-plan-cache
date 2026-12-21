@@ -92,3 +92,17 @@ expiry and capacity eviction. These are deterministic call-count and policy chec
 not real model latency, token savings, rewrite accuracy, or online hit-rate evidence.
 The local source regression set was 98 passed before this note; the public reference
 has its own synthetic tests and demo.
+
+
+## Resolved-plan integration (public v0.4.1, 2026-12-21)
+
+A new synthetic integration example connects the context rewrite memo to
+`PlanStore.lookup` using the canonical exact key. The first entry deliberately
+contains the old ambiguous request in a step query input. On the next request, a
+plan hit retains the current raw request as provenance and rebinds the step input
+to the current canonical query; unrelated current request fields are rebound from
+that turn. The test also verifies the persisted entry is not mutated.
+
+This is an API/lifecycle regression with synthetic Cards and an injected rewrite
+stub. It is not a real-model rewrite accuracy test or proof that the lexical guard
+covers every input field or semantic change.

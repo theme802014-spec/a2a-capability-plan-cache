@@ -285,3 +285,35 @@ def test_pending_addition_survives_next_unrelated_card_change(state):
     queue = PlanningReviewQueue(store.path, clock=lambda: clock[0])
     assert queue.stats()["statuses"] == {"superseded": 1, "pending": 1}
     assert queue.claim()[0]["kind"] == "opportunity_review"
+
+
+def test_canonical_query_hit_rebinds_old_ambiguous_input_and_keeps_raw_provenance(state):
+    store, _ = state
+    raw_first = "打开这个页面"
+    canonical = "打开个人中心页面"
+    entry = make_plan_cache_entry(
+        original_query=raw_first, cache_query=canonical, demand_signature={},
+        steps=[{"id": "s1", "inputs": {"query": raw_first,
+                  "nested": {"query": "$request.query"}, "location": "$request.location"},
+                "depends_on": []}],
+        dependencies=[{"step_id": "s1", "domain": "community", "capability": "community",
+                       "skill_id": "task.handle", "contract_fingerprint": "contract"}],
+        supply_snapshots=store.snapshot(),
+    )
+    cache_key = "planner-v1:" + exact_request_key(canonical)
+    store.put(cache_key, entry)
+    hit = store.lookup(cache_key, getter)
+    assert hit["entry"] is not None
+
+    current_raw = "进入那个页面"
+    rebound = rebind_plan(hit["entry"], {
+        "request": {"query": current_raw, "location": "当前地点"},
+        "canonical_query": canonical,
+    })
+    step_inputs = rebound["workflow"]["steps"][0]["inputs"]
+    assert rebound["request"]["query"] == current_raw
+    assert rebound["canonical_query"] == canonical
+    assert step_inputs["query"] == canonical
+    assert step_inputs["nested"]["query"] == canonical
+    assert step_inputs["location"] == "当前地点"
+    assert entry["workflow"]["steps"][0]["inputs"]["query"] == raw_first
